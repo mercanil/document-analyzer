@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: document-analyzer-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: document_analyzer
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=en_US.UTF-8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_3:/var/lib/postgresql/data
+    networks:
+      - document-analyzer-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: document-analyzer-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/document_analyzer
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_AI_VERTEX_AI_GEMINI_API_KEY: ${GEMINI_API_KEY:-your-api-key-here}
+      SPRING_AI_VERTEX_AI_GEMINI_PROJECT_ID: ${GOOGLE_PROJECT_ID:-your-project-id}
+      SPRING_AI_VERTEX_AI_GEMINI_LOCATION: ${GEMINI_LOCATION:-us-central1}
+      SPRING_AI_VERTEX_AI_GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-pro}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    networks:
+      - document-analyzer-network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data_3:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  document-analyzer-network:
+    driver: bridge
