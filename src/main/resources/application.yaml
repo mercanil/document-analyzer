@@ -39,7 +39,7 @@ spring:
     vertex:
       ai:
         gemini:
-          api-key: ${GEMINI_API_KEY:AIzaSyAgv1owzwdO4IEJtWv6ictJ7-GZD7InOmY}
+          api-key: ${GEMINI_API_KEY:api-key}
           project-id: ${GOOGLE_PROJECT_ID:document-analyzer-476218}
           location: ${GEMINI_LOCATION:us-central1}
           model: ${GEMINI_MODEL:gemini-2.5-pro}
